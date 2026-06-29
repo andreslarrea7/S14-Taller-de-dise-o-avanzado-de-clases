@@ -1,0 +1,107 @@
+package club;
+
+import java.util.ArrayList;
+import club.Socio.Tipo;
+
+public class Club {
+
+    public static final int MAXIMO_VIP = 3;
+
+    private ArrayList<Socio> socios;
+
+    public Club() {
+        socios = new ArrayList<>();
+    }
+
+    public ArrayList<Socio> darSocios() {
+        return socios;
+    }
+
+    public Socio buscarSocio(String pCedula) {
+        for (Socio s : socios)
+            if (s.darCedula().equals(pCedula)) return s;
+        return null;
+    }
+
+    public int contarSociosVIP() {
+        int conteo = 0;
+        for (Socio s : socios)
+            if (s.darTipo() == Tipo.VIP) conteo++;
+        return conteo;
+    }
+
+    public void afiliarSocio(String pCedula, String pNombre, Tipo pTipo) throws Exception {
+        if (buscarSocio(pCedula) != null)
+            throw new Exception("Ya existe un socio con la cedula '" + pCedula + "'.");
+        if (pTipo == Tipo.VIP && contarSociosVIP() == MAXIMO_VIP)
+            throw new Exception("El club no acepta mas socios VIP (maximo: " + MAXIMO_VIP + ").");
+        socios.add(new Socio(pCedula, pNombre, pTipo));
+    }
+
+    public ArrayList<String> darAutorizadosSocio(String pCedula) throws Exception {
+        Socio s = obtenerSocioOExcepcion(pCedula);
+        ArrayList<String> lista = new ArrayList<>();
+        lista.add(s.darNombre());
+        lista.addAll(s.darAutorizados());
+        return lista;
+    }
+
+    public void agregarAutorizadoSocio(String pCedula, String pNombreAut) throws Exception {
+        obtenerSocioOExcepcion(pCedula).agregarAutorizado(pNombreAut);
+    }
+
+    public void eliminarAutorizadoSocio(String pCedula, String pNombreAut) throws Exception {
+        obtenerSocioOExcepcion(pCedula).eliminarAutorizado(pNombreAut);
+    }
+
+    public void registrarConsumo(String pCedula, String pCliente,
+                                 String pConcepto, double pValor) throws Exception {
+        obtenerSocioOExcepcion(pCedula).registrarConsumo(pCliente, pConcepto, pValor);
+    }
+
+    public ArrayList<Factura> darFacturasSocio(String pCedula) throws Exception {
+        return obtenerSocioOExcepcion(pCedula).darFacturas();
+    }
+
+    public void pagarFacturaSocio(String pCedula, int pIndice) throws Exception {
+        obtenerSocioOExcepcion(pCedula).pagarFactura(pIndice);
+    }
+
+    public void aumentarFondosSocio(String pCedula, double pValor) throws Exception {
+        obtenerSocioOExcepcion(pCedula).aumentarFondos(pValor);
+    }
+
+    public double totalConsumosDelSocio(String pCedula) throws Exception {
+        Socio socio = buscarSocio(pCedula);
+        if (socio == null)
+            throw new Exception("No existe un socio con la cedula '" + pCedula + "'.");
+        double total = 0;
+        for (Factura f : socio.darFacturas())
+            total += f.darValor();
+        return total;
+    }
+
+
+    public boolean sePuedeEliminarSocio(String pCedula) throws Exception {
+        Socio socio = buscarSocio(pCedula);
+        if (socio == null)
+            throw new Exception("No existe un socio con la cedula '" + pCedula + "'.");
+        if (socio.darTipo() == Tipo.VIP)
+            return false;
+        if (!socio.darFacturas().isEmpty())
+            return false;
+        if (socio.darAutorizados().size() > 1)
+            return false;
+        return true;
+    }
+
+    private Socio obtenerSocioOExcepcion(String pCedula) throws Exception {
+        Socio s = buscarSocio(pCedula);
+        if (s == null)
+            throw new Exception("No existe un socio con la cedula '" + pCedula + "'.");
+        return s;
+    }
+
+    public String metodo1() { return "respuesta1"; }
+    public String metodo2() { return "respuesta2"; }
+}
