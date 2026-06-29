@@ -1,0 +1,156 @@
+package club;
+
+import java.util.ArrayList;
+import java.util.Scanner;
+import club.Socio.Tipo;
+
+public class Main {
+
+    public static void main(String[] args) {
+        Scanner sc   = new Scanner(System.in);
+        Club    club = new Club();
+        int op;
+
+        do {
+            System.out.println("\n===== CLUB SOCIAL =====");
+            System.out.println("1. Afiliar un socio al club");
+            System.out.println("2. Registrar persona autorizada");
+            System.out.println("3. Pagar una factura");
+            System.out.println("4. Registrar un consumo");
+            System.out.println("5. Aumentar fondos");
+            System.out.println("6. Verificar si un socio puede eliminarse");
+            System.out.println("7. Ver total de consumos de un socio");
+            System.out.println("8. Salir");
+            System.out.print("Opcion: ");
+            op = Integer.parseInt(sc.nextLine().trim());
+
+            switch (op) {
+
+                case 1: {
+                    System.out.print("Cedula: ");
+                    String ced = sc.nextLine().trim();
+                    System.out.print("Nombre: ");
+                    String nom = sc.nextLine().trim();
+                    System.out.print("Tipo (1=VIP, 2=REGULAR): ");
+                    Tipo tipo = sc.nextLine().trim().equals("1") ? Tipo.VIP : Tipo.REGULAR;
+                    try {
+                        club.afiliarSocio(ced, nom, tipo);
+                        System.out.println("Socio afiliado. Fondos iniciales: $"
+                                + club.buscarSocio(ced).darFondos());
+                    } catch (Exception e) {
+                        System.out.println("ERROR: " + e.getMessage());
+                    }
+                    break;
+                }
+
+                case 2: {
+                    System.out.print("Cedula del socio: ");
+                    String ced = sc.nextLine().trim();
+                    System.out.print("Nombre del autorizado: ");
+                    String aut = sc.nextLine().trim();
+                    try {
+                        club.agregarAutorizadoSocio(ced, aut);
+                        System.out.println("Autorizado agregado exitosamente.");
+                    } catch (Exception e) {
+                        System.out.println("ERROR: " + e.getMessage());
+                    }
+                    break;
+                }
+
+                case 3: {
+                    System.out.print("Cedula del socio: ");
+                    String ced = sc.nextLine().trim();
+                    try {
+                        ArrayList<Factura> fs = club.darFacturasSocio(ced);
+                        if (fs.isEmpty()) {
+                            System.out.println("El socio no tiene facturas pendientes.");
+                            break;
+                        }
+                        for (int i = 0; i < fs.size(); i++)
+                            System.out.println("  [" + i + "] " + fs.get(i));
+                        System.out.print("Indice de la factura a pagar: ");
+                        int idx = Integer.parseInt(sc.nextLine().trim());
+                        club.pagarFacturaSocio(ced, idx);
+                        System.out.println("Factura pagada exitosamente.");
+                    } catch (Exception e) {
+                        System.out.println("ERROR: " + e.getMessage());
+                    }
+                    break;
+                }
+
+                case 4: {
+                    System.out.print("Cedula del socio: ");
+                    String ced = sc.nextLine().trim();
+                    try {
+                        ArrayList<String> lista = club.darAutorizadosSocio(ced);
+                        System.out.println("Quien realiza el consumo:");
+                        for (int i = 0; i < lista.size(); i++)
+                            System.out.println("  [" + i + "] " + lista.get(i));
+                        System.out.print("Indice: ");
+                        String cliente = lista.get(Integer.parseInt(sc.nextLine().trim()));
+                        System.out.print("Concepto: ");
+                        String concepto = sc.nextLine().trim();
+                        System.out.print("Valor: $");
+                        double val = Double.parseDouble(sc.nextLine().trim());
+                        club.registrarConsumo(ced, cliente, concepto, val);
+                        System.out.println("Consumo registrado exitosamente.");
+                    } catch (Exception e) {
+                        System.out.println("ERROR: " + e.getMessage());
+                    }
+                    break;
+                }
+
+                case 5: {
+                    System.out.print("Cedula del socio: ");
+                    String ced = sc.nextLine().trim();
+                    System.out.print("Valor a agregar: $");
+                    double val = Double.parseDouble(sc.nextLine().trim());
+                    try {
+                        club.aumentarFondosSocio(ced, val);
+                        System.out.println("Fondos actualizados: $"
+                                + club.buscarSocio(ced).darFondos());
+                    } catch (Exception e) {
+                        System.out.println("ERROR: " + e.getMessage());
+                    }
+                    break;
+                }
+
+                case 6: {
+                    System.out.print("Cedula del socio: ");
+                    String ced = sc.nextLine().trim();
+                    try {
+                        boolean puede = club.sePuedeEliminarSocio(ced);
+                        System.out.println(puede
+                                ? "El socio SI puede ser eliminado."
+                                : "El socio NO puede ser eliminado (es VIP, tiene facturas o mas de un autorizado).");
+                    } catch (Exception e) {
+                        System.out.println("ERROR: " + e.getMessage());
+                    }
+                    break;
+                }
+
+                case 7: {
+                    System.out.print("Cedula del socio: ");
+                    String ced = sc.nextLine().trim();
+                    try {
+                        double total = club.totalConsumosDelSocio(ced);
+                        System.out.println("Total de consumos: $" + total);
+                    } catch (Exception e) {
+                        System.out.println("ERROR: " + e.getMessage());
+                    }
+                    break;
+                }
+
+                case 8:
+                    System.out.println("Hasta luego!");
+                    break;
+
+                default:
+                    System.out.println("Opcion invalida. Intente de nuevo.");
+            }
+
+        } while (op != 8);
+
+        sc.close();
+    }
+}
